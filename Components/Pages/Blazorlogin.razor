@@ -1,0 +1,62 @@
+﻿@page "/Blazorlogin"
+@rendermode InteractiveServer
+@* @using BlazorStandardLogin.Web.models *@
+@using BlazorStandardLogin.Models
+@using Microsoft.AspNetCore.Components.Forms
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<EditForm Model="@Input" OnValidSubmit="Submit" FormName="LoginForm">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-group">
+        <label>Username</label>
+        <InputText @bind-Value="Input.UserName" class="form-control" />
+        <ValidationMessage For="@(() => Input.UserName)" />
+    </div>
+
+    <div class="form-group">
+        <label>Password</label>
+        <InputText @bind-Value="Input.Password" type="password" class="form-control" />
+        <ValidationMessage For="@(() => Input.Password)" />
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Error))
+    {
+        <div class="text-danger">@Error</div>
+    }
+
+    <button class="btn btn-primary" type="submit">Sign In</button>
+</EditForm>
+
+@code {
+    private SecureLoginInputModel Input { get; set; } = new();
+    private string? Error;
+
+    [SupplyParameterFromQuery(Name = "ReturnUrl")]
+    public string? ReturnUrl { get; set; }
+
+    private async Task Submit()
+    {
+        Error = null;
+
+        // Browser fetch (not server HttpClient)
+        var status = await JS.InvokeAsync<int>("authClient.login", Input);
+
+        if (status == 200)
+        {
+            // Important: force full reload to start a new circuit with the cookie
+            var target = string.IsNullOrWhiteSpace(ReturnUrl) ? "/" : ReturnUrl!;
+            Nav.NavigateTo(target, forceLoad: true);
+        }
+        else if (status == 401)
+        {
+            Error = "Invalid username or password.";
+        }
+        else
+        {
+            Error = $"Login failed (HTTP {status}).";
+        }
+    }
+}

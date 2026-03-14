@@ -1,0 +1,15 @@
+﻿@inject NavigationManager Nav
+
+@code {
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var current = Nav.ToBaseRelativePath(Nav.Uri);
+        if (!current.StartsWith("Blazorlogin", StringComparison.OrdinalIgnoreCase))
+        {
+            var returnUrl = Uri.EscapeDataString("/" + current.TrimStart('/'));
+            Nav.NavigateTo($"/Blazorlogin?ReturnUrl={returnUrl}", forceLoad: true);
+        }
+    }
+}
