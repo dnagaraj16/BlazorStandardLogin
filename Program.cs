@@ -3,6 +3,7 @@ using BlazorStandardLogin.Models;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity.Data;
 using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -69,6 +70,13 @@ app.MapGet("/auth/antiforgery", (HttpContext ctx, IAntiforgery antiforgery) =>
 })
 .AllowAnonymous();
 
+
+//app.MapPost("/auth/login", async (
+//    LoginRequest input,
+//    IAuthenticationService auth,
+//    HttpContext ctx) =>
+
+
 app.MapPost("/auth/login", async (
     HttpContext ctx,
     IAntiforgery antiforgery,
@@ -78,6 +86,8 @@ app.MapPost("/auth/login", async (
     await antiforgery.ValidateRequestAsync(ctx);
 
     // TODO: replace with DB/SP validation
+    // ## create a service to validate credentials from DB 
+
     if (input.UserName == "admin" && input.Password == "password")
     {
         var claims = new[] { new Claim(ClaimTypes.Name, input.UserName) };
