@@ -1,8 +1,11 @@
 ﻿@page "/Blazorlogin"
 @rendermode InteractiveServer
 @* @using BlazorStandardLogin.Web.models *@
+@using BlazorStandardLogin.Components.Layout
 @using BlazorStandardLogin.Models
 @using Microsoft.AspNetCore.Components.Forms
+@layout ExternalLayout
+
 @inject IJSRuntime JS
 @inject NavigationManager Nav
 
@@ -37,6 +40,7 @@
     [SupplyParameterFromQuery(Name = "ReturnUrl")]
     public string? ReturnUrl { get; set; }
 
+
     private async Task Submit()
     {
         Error = null;
@@ -46,8 +50,15 @@
 
         if (status == 200)
         {
+            var target =
+                !string.IsNullOrWhiteSpace(ReturnUrl) &&
+                ReturnUrl.StartsWith("/")
+                    ? ReturnUrl
+                    : "/";
+
+
             // Important: force full reload to start a new circuit with the cookie
-            var target = string.IsNullOrWhiteSpace(ReturnUrl) ? "/" : ReturnUrl!;
+           // var target = string.IsNullOrWhiteSpace(ReturnUrl) ? "/" : ReturnUrl!;
             Nav.NavigateTo(target, forceLoad: true);
         }
         else if (status == 401)

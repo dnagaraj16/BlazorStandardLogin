@@ -22,13 +22,13 @@ builder.Services.AddAntiforgery(o =>
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/Blazorlogin";
-        options.Cookie.HttpOnly = true;
-        options.Cookie.SameSite = SameSiteMode.Lax;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-        options.Cookie.Name = ".BlazorServerApp.Aut";
-        options.SlidingExpiration = true;
-        options.ExpireTimeSpan = TimeSpan.FromMinutes(15);
+        options.LoginPath = "/Blazorlogin"; // Set the login path to the Blazor component
+        options.Cookie.HttpOnly = true; // Mitigate XSS attacks by making the cookie inaccessible to client-side scripts
+        options.Cookie.SameSite = SameSiteMode.Lax; // Mitigate CSRF attacks by restricting cookie sending to same-site requests
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // Ensure the cookie is only sent over HTTPS
+        options.Cookie.Name = ".BlazorServerApp.Aut"; // Set a custom cookie name for better identification
+        options.SlidingExpiration = true; // Enable sliding expiration to extend the session on activity
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(15); // Set a reasonable expiration time for the authentication cookie
     });
 
 builder.Services.AddAuthorization();
@@ -107,5 +107,11 @@ app.MapPost("/auth/logout", async (HttpContext ctx) =>
     return Results.Ok();
 });
 
+
+app.MapPost("/logout", async (HttpContext ctx) =>
+{
+    await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.Redirect("/Blazorlogin");
+});
 
 app.Run();

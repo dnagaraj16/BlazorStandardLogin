@@ -1,19 +1,60 @@
 ﻿@inherits LayoutComponentBase
-
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@using Microsoft.AspNetCore.Components.Authorization
+@* @rendermode InteractiveServer *@
 <div class="page">
     <div class="sidebar">
         <NavMenu />
     </div>
 
     <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+        @*  <div class="top-row px-4">
+    <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
 
-        <article class="content px-4">
-            @Body
+    <button type="button" @onclick="LogoutAsync">Logout </button>
+    </div> *@
+
+         <article class="top-row content px-4"> 
+
+    <div class="top-bar">
+        <AuthorizeView>
+            <Authorized>
+
+                        <form method="post" action="/logout">
+                            <AntiforgeryToken />
+                            <button type="submit" class="btn btn-link">
+                                Logout
+                            </button>
+                        </form>
+
+            
+
+                        <a class="btn btn-link" href="/logout"> Post Logout</a>
+
+                     
+
+            </Authorized>
+            <NotAuthorized>
+                <a class="btn btn-link" href="/Blazorlogin">Login</a>
+            </NotAuthorized>
+        </AuthorizeView>
+              
+
+            </div>
+       @*  @Body *@
+
+
+        
+  
+
+
+
         </article>
-    </main>
+        <div class="main-content">
+            @Body
+        </div>
+    </main >
 </div>
 
 <div id="blazor-error-ui">
@@ -21,3 +62,30 @@
     <a href="" class="reload">Reload</a>
     <a class="dismiss">🗙</a>
 </div>
+
+@code {
+
+    private void TestClick()
+    {
+        Console.WriteLine("LOGOUT CLICK FIRED");
+    }
+
+    private async Task LogoutAsync()
+    {
+        var status = await JS.InvokeAsync<int>("authClient.logout");
+        // Important: force full reload to end the circuit and clear state
+        if (status == 200)
+        {
+            // Important: force full reload to start a new circuit with the cookie
+            // var target = string.IsNullOrWhiteSpace(ReturnUrl) ? "/" : ReturnUrl!;
+            Nav.NavigateTo("/", forceLoad: true);
+        }
+
+
+        else
+        {
+            // Optional: you can log or show a message
+            Nav.NavigateTo("/Blazorlogin", forceLoad: true);
+        }
+    }
+}
